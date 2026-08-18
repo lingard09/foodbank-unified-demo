@@ -1,0 +1,717 @@
+<meta charset="utf-8" />
+<title>포항 푸드뱅크 · 통합 데모</title>
+<style>
+  :root {
+    --paper: #f2eee1;
+    --paper-raised: #ffffff;
+    --paper-sunken: #e8e2d1;
+    --ink: #22281f;
+    --ink-muted: #5b6152;
+    --ink-faint: #8a9080;
+    --accent: #e2891f;
+    --accent-strong: #b8631c;
+    --accent-tint: #f9e2c2;
+    --forest: #2f6b4f;
+    --forest-tint: #dce9e0;
+    --danger: #b3432f;
+    --danger-tint: #f3ddd6;
+    --line: rgba(34, 40, 31, 0.12);
+    --line-strong: rgba(34, 40, 31, 0.22);
+    --shadow: 0 1px 2px rgba(34, 40, 31, 0.06), 0 12px 28px -14px rgba(34, 40, 31, 0.28);
+    --shadow-soft: 0 1px 2px rgba(34, 40, 31, 0.05), 0 6px 16px -10px rgba(34, 40, 31, 0.2);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #181c14; --paper-raised: #23281e; --paper-sunken: #12150f;
+      --ink: #ece7d7; --ink-muted: #a6ab97; --ink-faint: #6f7563;
+      --accent: #f0a044; --accent-strong: #f7b768; --accent-tint: #3a2c17;
+      --forest: #5ba184; --forest-tint: #1e2d24;
+      --danger: #e08469; --danger-tint: #3a2119;
+      --line: rgba(236, 231, 215, 0.14); --line-strong: rgba(236, 231, 215, 0.24);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 16px 32px -16px rgba(0, 0, 0, 0.6);
+      --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.25), 0 8px 20px -12px rgba(0, 0, 0, 0.5);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #181c14; --paper-raised: #23281e; --paper-sunken: #12150f;
+    --ink: #ece7d7; --ink-muted: #a6ab97; --ink-faint: #6f7563;
+    --accent: #f0a044; --accent-strong: #f7b768; --accent-tint: #3a2c17;
+    --forest: #5ba184; --forest-tint: #1e2d24;
+    --danger: #e08469; --danger-tint: #3a2119;
+    --line: rgba(236, 231, 215, 0.14); --line-strong: rgba(236, 231, 215, 0.24);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 16px 32px -16px rgba(0, 0, 0, 0.6);
+    --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.25), 0 8px 20px -12px rgba(0, 0, 0, 0.5);
+    color-scheme: dark;
+  }
+  :root[data-theme="light"] {
+    --paper: #f2eee1; --paper-raised: #ffffff; --paper-sunken: #e8e2d1;
+    --ink: #22281f; --ink-muted: #5b6152; --ink-faint: #8a9080;
+    --accent: #e2891f; --accent-strong: #b8631c; --accent-tint: #f9e2c2;
+    --forest: #2f6b4f; --forest-tint: #dce9e0;
+    --danger: #b3432f; --danger-tint: #f3ddd6;
+    --line: rgba(34, 40, 31, 0.12); --line-strong: rgba(34, 40, 31, 0.22);
+    --shadow: 0 1px 2px rgba(34, 40, 31, 0.06), 0 12px 28px -14px rgba(34, 40, 31, 0.28);
+    --shadow-soft: 0 1px 2px rgba(34, 40, 31, 0.05), 0 6px 16px -10px rgba(34, 40, 31, 0.2);
+    color-scheme: light;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Pretendard Variable", Pretendard, system-ui, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(60% 50% at 15% 8%, color-mix(in srgb, var(--forest) 10%, transparent), transparent),
+      radial-gradient(50% 40% at 90% 90%, color-mix(in srgb, var(--accent) 12%, transparent), transparent),
+      var(--paper);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .page { max-width: 1000px; margin: 0 auto; padding: 48px 20px 80px; display: flex; flex-direction: column; align-items: center; }
+
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; letter-spacing: 0.02em;
+    color: var(--forest); background: var(--forest-tint); padding: 5px 12px 5px 10px; border-radius: 999px; margin-bottom: 18px;
+  }
+  .eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--forest); }
+
+  h1.title { font-size: clamp(24px, 4vw, 32px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; text-align: center; margin: 0 0 10px; text-wrap: balance; }
+  h1.title span { color: var(--accent); white-space: nowrap; }
+  p.subtitle { font-size: 15px; color: var(--ink-muted); text-align: center; max-width: 520px; line-height: 1.6; margin: 0 0 8px; }
+  .demo-tag { font-size: 12px; color: var(--ink-faint); margin-bottom: 30px; }
+
+  .steps-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; background: var(--paper-raised); border: 1px solid var(--line); padding: 5px; border-radius: 999px; box-shadow: var(--shadow-soft); margin-bottom: 36px; }
+  .step-pill { appearance: none; border: none; background: transparent; color: var(--ink-muted); font-family: inherit; font-size: 12.5px; font-weight: 600; padding: 9px 13px; border-radius: 999px; cursor: pointer; transition: background 0.18s ease, color 0.18s ease; white-space: nowrap; }
+  .step-pill:hover { color: var(--ink); }
+  .step-pill.active { background: var(--ink); color: var(--paper); }
+  .step-pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .stage { display: flex; flex-direction: column; align-items: center; gap: 28px; width: 100%; }
+  @media (min-width: 860px) { .stage { flex-direction: row; align-items: flex-start; justify-content: center; } }
+
+  .phone-wrap { display: flex; justify-content: center; flex-shrink: 0; }
+  .phone { width: min(378px, 88vw); aspect-ratio: 390 / 844; background: var(--paper-sunken); border-radius: 46px; padding: 12px; box-shadow: var(--shadow); position: relative; border: 1px solid var(--line-strong); }
+  .screen { background: var(--paper-raised); border-radius: 34px; height: 100%; width: 100%; overflow: hidden; position: relative; display: flex; flex-direction: column; }
+  .statusbar { display: flex; justify-content: space-between; align-items: center; padding: 16px 26px 6px; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+  .statusbar .icons { display: flex; gap: 5px; align-items: center; }
+  .notch { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); width: 90px; height: 22px; background: var(--paper-sunken); border-radius: 14px; z-index: 5; }
+
+  .screen-body { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 20px 18px; scrollbar-width: none; }
+  .screen-body::-webkit-scrollbar { display: none; }
+
+  .screen-head { margin: 10px 0 16px; }
+  .screen-head h2 { font-size: 19px; font-weight: 800; letter-spacing: -0.01em; margin: 0 0 4px; text-wrap: balance; }
+  .screen-head p { font-size: 13px; color: var(--ink-muted); margin: 0; line-height: 1.5; }
+
+  .section-label { font-size: 12px; font-weight: 700; color: var(--ink-faint); letter-spacing: 0.02em; margin: 16px 0 10px; }
+  .section-label:first-child { margin-top: 0; }
+
+  /* item list (screen 1) */
+  .item-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+  .item-card { display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; }
+  .cat-badge { flex-shrink: 0; width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: var(--forest); background: var(--forest-tint); }
+  .cat-badge.acc { color: var(--accent-strong); background: var(--accent-tint); }
+  .item-info { flex: 1; min-width: 0; }
+  .item-info .name { font-size: 14px; font-weight: 700; margin: 0 0 2px; }
+  .item-info .meta { font-size: 12px; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+  .item-remove { appearance: none; border: none; background: none; color: var(--ink-faint); font-size: 18px; line-height: 1; cursor: pointer; padding: 4px 6px; border-radius: 8px; }
+  .item-remove:hover { color: var(--accent-strong); background: var(--accent-tint); }
+
+  /* photo capture (screen 1) */
+  .capture-box { border: 1.5px dashed var(--line-strong); border-radius: 18px; padding: 24px 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; background: var(--paper); margin-bottom: 14px; }
+  .capture-icon { width: 44px; height: 44px; border-radius: 50%; background: var(--accent-tint); display: flex; align-items: center; justify-content: center; color: var(--accent-strong); font-size: 19px; }
+  .capture-box p { margin: 0; font-size: 12.5px; color: var(--ink-faint); }
+  .capture-btn { appearance: none; border: none; background: var(--ink); color: var(--paper); font-family: inherit; font-size: 13px; font-weight: 700; padding: 9px 18px; border-radius: 999px; cursor: pointer; }
+
+  .ai-working { display: none; align-items: center; gap: 10px; padding: 13px 14px; background: var(--forest-tint); border-radius: 14px; margin-bottom: 14px; }
+  .ai-working.show { display: flex; }
+  .spinner { width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0; border: 2.5px solid color-mix(in srgb, var(--forest) 30%, transparent); border-top-color: var(--forest); animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .ai-working p { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--forest); }
+  @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+
+  .result-card { display: none; padding: 14px; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; margin-bottom: 14px; flex-direction: column; gap: 10px; }
+  .result-card.show { display: flex; }
+  .result-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .result-row .k { font-size: 12px; color: var(--ink-faint); font-weight: 600; flex-shrink: 0; }
+  .result-row input, .result-row select { text-align: right; border: none; background: transparent; font-family: inherit; font-size: 13.5px; font-weight: 700; color: var(--ink); padding: 2px 0; width: 62%; }
+  .result-row input:focus, .result-row select:focus { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  .state-pill { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--forest-tint); color: var(--forest); }
+  .result-actions { display: flex; gap: 8px; margin-top: 4px; }
+  .retake-btn { appearance: none; flex: 1; border: 1px solid var(--line-strong); background: var(--paper-raised); color: var(--ink-muted); font-family: inherit; font-size: 12.5px; font-weight: 700; padding: 9px; border-radius: 10px; cursor: pointer; }
+  .retake-btn:hover { border-color: var(--accent); color: var(--accent-strong); }
+  .form-submit { appearance: none; flex: 1; border: none; background: var(--ink); color: var(--paper); font-family: inherit; font-size: 12.5px; font-weight: 700; padding: 9px; border-radius: 10px; cursor: pointer; }
+
+  /* match badges (screen 2) */
+  .match-badge { display: flex; align-items: flex-start; gap: 12px; padding: 13px; border-radius: 16px; margin-bottom: 8px; }
+  .match-badge.ok { background: var(--forest-tint); }
+  .match-badge.no { background: var(--danger-tint); }
+  .match-icon { width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; color: white; }
+  .match-badge.ok .match-icon { background: var(--forest); }
+  .match-badge.no .match-icon { background: var(--danger); }
+  .match-text .t1 { font-size: 13px; font-weight: 700; margin: 0 0 2px; }
+  .match-badge.ok .t1 { color: var(--forest); }
+  .match-badge.no .t1 { color: var(--danger); }
+  .match-text .t2 { font-size: 11.5px; color: var(--ink-muted); margin: 0; line-height: 1.5; }
+  .match-summary { font-size: 12.5px; color: var(--ink-muted); font-weight: 600; margin: 6px 2px 0; }
+
+  /* address + slots (screen 3) */
+  .addr-card { display: flex; gap: 12px; align-items: flex-start; padding: 14px; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; margin-bottom: 16px; }
+  .addr-pin { flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; background: var(--accent-tint); display: flex; align-items: center; justify-content: center; }
+  .addr-pin span { width: 10px; height: 10px; border-radius: 50%; background: var(--accent-strong); }
+  .addr-text .label { font-size: 11px; font-weight: 700; color: var(--accent-strong); letter-spacing: 0.02em; margin-bottom: 3px; }
+  .addr-text .line1 { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+  .addr-text .line2 { font-size: 12.5px; color: var(--ink-muted); }
+
+  .slot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
+  .slot-chip { appearance: none; text-align: left; border: 1.5px solid var(--line-strong); background: var(--paper-raised); border-radius: 14px; padding: 10px 12px; cursor: pointer; transition: all 0.15s ease; }
+  .slot-chip .t1 { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+  .slot-chip .t2 { font-size: 11.5px; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+  .slot-chip.selected { border-color: var(--accent); background: var(--accent-tint); }
+  .slot-chip.selected .t1 { color: var(--accent-strong); }
+  .slot-chip:disabled { opacity: 0.5; cursor: not-allowed; }
+  .slot-chip:disabled .t2 { color: var(--danger); }
+
+  input[type="text"], input[type="tel"], textarea {
+    width: 100%; font-family: inherit; font-size: 13.5px; color: var(--ink); background: var(--paper-raised);
+    border: 1px solid var(--line-strong); border-radius: 10px; padding: 9px 10px; font-variant-numeric: tabular-nums;
+  }
+  textarea { resize: none; min-height: 56px; }
+  input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  .cta-bar { padding: 12px 20px 18px; border-top: 1px solid var(--line); flex-shrink: 0; }
+  .cta-btn { appearance: none; width: 100%; border: none; background: var(--accent); color: #201304; font-family: inherit; font-size: 14.5px; font-weight: 800; padding: 13px; border-radius: 14px; cursor: pointer; transition: transform 0.12s ease, filter 0.15s ease; }
+  .cta-btn:hover { filter: brightness(1.05); }
+  .cta-btn:active { transform: scale(0.98); }
+  .cta-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .cta-sub { text-align: center; font-size: 11.5px; color: var(--ink-faint); margin-top: 7px; font-variant-numeric: tabular-nums; }
+
+  /* tracker (screen 4) */
+  .tracker { display: flex; flex-direction: column; margin: 4px 0 18px; }
+  .track-row { display: flex; gap: 12px; }
+  .track-marker { display: flex; flex-direction: column; align-items: center; }
+  .track-dot { width: 22px; height: 22px; border-radius: 50%; background: var(--paper-sunken); border: 2px solid var(--line-strong); flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .track-dot.done { background: var(--forest); border-color: var(--forest); }
+  .track-dot.done::after { content: ""; width: 7px; height: 4px; border-left: 2px solid white; border-bottom: 2px solid white; transform: rotate(-45deg) translateY(-1px); }
+  .track-dot.current { border-color: var(--accent); background: var(--accent-tint); }
+  .track-dot.current .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.3); } }
+  .track-line { width: 2px; flex: 1; background: var(--line-strong); min-height: 26px; }
+  .track-line.done { background: var(--forest); }
+  .track-info { padding-bottom: 22px; flex: 1; }
+  .track-info .t1 { font-size: 13.5px; font-weight: 700; margin-bottom: 2px; }
+  .track-info .t2 { font-size: 12px; color: var(--ink-faint); }
+  .track-row.faded .t1, .track-row.faded .t2 { color: var(--ink-faint); font-weight: 600; }
+
+  .rider-card { display: flex; align-items: center; gap: 12px; padding: 13px; background: var(--forest-tint); border-radius: 16px; margin-bottom: 14px; }
+  .rider-avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--forest); color: white; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; flex-shrink: 0; }
+  .rider-text .t1 { font-size: 13.5px; font-weight: 700; margin-bottom: 1px; }
+  .rider-text .t2 { font-size: 12px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+
+  .refresh-btn { appearance: none; width: 100%; border: 1px solid var(--line-strong); background: var(--paper-raised); color: var(--ink-muted); font-family: inherit; font-size: 12.5px; font-weight: 700; padding: 10px; border-radius: 12px; cursor: pointer; margin-bottom: 14px; }
+  .refresh-btn:hover { color: var(--ink); }
+  .refresh-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* completion (screen 5) */
+  .impact-check { width: 60px; height: 60px; border-radius: 50%; background: var(--forest-tint); display: flex; align-items: center; justify-content: center; margin: 14px auto 14px; }
+  .impact-check::after { content: ""; width: 20px; height: 11px; border-left: 3.5px solid var(--forest); border-bottom: 3.5px solid var(--forest); transform: rotate(-45deg) translateY(-2px); }
+  .impact-title { text-align: center; font-size: 17px; font-weight: 800; margin: 0 0 4px; }
+  .impact-sub { text-align: center; font-size: 12.5px; color: var(--ink-muted); margin: 0 0 16px; line-height: 1.5; }
+
+  .summary-card { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .summary-row { display: flex; justify-content: space-between; font-size: 13px; }
+  .summary-row .k { color: var(--ink-faint); }
+  .summary-row .v { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+
+  .impact-highlight { background: var(--accent-tint); border-radius: 16px; padding: 14px; text-align: center; margin-bottom: 14px; }
+  .impact-highlight .big { font-size: 24px; font-weight: 800; color: var(--accent-strong); font-variant-numeric: tabular-nums; }
+  .impact-highlight .cap { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+  .stat-box { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 12px; text-align: center; }
+  .stat-box .num { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .stat-box .lbl { font-size: 11px; color: var(--ink-faint); margin-top: 2px; }
+
+  .receipt-btn { appearance: none; width: 100%; border: 1.5px solid var(--line-strong); background: var(--paper-raised); color: var(--ink); font-family: inherit; font-size: 13px; font-weight: 700; padding: 11px; border-radius: 12px; cursor: pointer; margin-bottom: 8px; }
+  .receipt-btn:hover { border-color: var(--forest); color: var(--forest); }
+  .receipt-btn:disabled { opacity: 0.6; cursor: default; }
+  .receipt-note { text-align: center; font-size: 11px; color: var(--forest); margin: -2px 0 10px; display: none; }
+  .receipt-note.show { display: block; }
+
+  .again-btn { appearance: none; width: 100%; border: none; background: var(--ink); color: var(--paper); font-family: inherit; font-size: 13.5px; font-weight: 700; padding: 11px; border-radius: 12px; cursor: pointer; }
+
+  .side-note { width: min(340px, 88vw); display: flex; flex-direction: column; gap: 14px; padding-top: 8px; }
+  .note-card { background: var(--paper-raised); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; box-shadow: var(--shadow-soft); }
+  .note-card .k { font-size: 11.5px; font-weight: 700; color: var(--ink-faint); letter-spacing: 0.02em; margin-bottom: 6px; }
+  .note-card .v { font-size: 14px; line-height: 1.6; color: var(--ink); }
+  .note-card .v b { color: var(--forest); }
+
+  [data-screen] { display: none; flex: 1; flex-direction: column; min-height: 0; }
+  [data-screen].active { display: flex; }
+  .fade-in { animation: fadeIn 0.28s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  @media (prefers-reduced-motion: reduce) { .fade-in { animation: none; } .track-dot.current .pulse { animation: none; } }
+
+  footer { margin-top: 44px; font-size: 11.5px; color: var(--ink-faint); text-align: center; }
+</style>
+
+<div class="page">
+  <div class="eyebrow"><span class="dot"></span>AI 인식 · 매칭 · 방문 수거 통합 데모</div>
+  <h1 class="title">사진 한 장이면, <span>문 앞 수거</span>까지 끝입니다</h1>
+  <p class="subtitle">AI가 사진에서 물품을 인식하고 포항시 푸드뱅크 필요 품목과 매칭한 뒤, 방문 수거 신청부터 실시간 현황·완료까지 한 번에 이어지는 통합 흐름입니다.</p>
+  <p class="demo-tag">데모 화면 · 인식·매칭·수거·서버 응답은 모두 시뮬레이션입니다</p>
+
+  <div class="steps-nav" role="tablist" aria-label="화면 단계">
+    <button class="step-pill" data-goto="1">1 · 물품 등록</button>
+    <button class="step-pill" data-goto="2">2 · 매칭 확인</button>
+    <button class="step-pill" data-goto="3">3 · 수거 신청</button>
+    <button class="step-pill" data-goto="4">4 · 실시간 현황</button>
+    <button class="step-pill" data-goto="5">5 · 완료</button>
+  </div>
+
+  <div class="stage">
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="screen">
+          <div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+
+          <!-- SCREEN 1: 물품 등록 -->
+          <div data-screen="1" class="active">
+            <div class="screen-body">
+              <div class="screen-head">
+                <h2>기부할 물품을 등록해주세요</h2>
+                <p>물품을 한 장씩 촬영하면 AI가 자동으로 인식해요. 여러 개 등록할 수 있어요.</p>
+              </div>
+
+              <div class="item-list" id="itemList"></div>
+
+              <div class="capture-box" id="captureBox">
+                <div class="capture-icon">📷</div>
+                <p>다음 물품을 촬영해주세요</p>
+                <button class="capture-btn" id="takePhotoBtn">촬영하기</button>
+              </div>
+
+              <div class="ai-working" id="aiWorking1">
+                <div class="spinner"></div>
+                <p>품목을 인식하고 있어요...</p>
+              </div>
+
+              <div class="result-card" id="resultCard1">
+                <div class="result-row"><span class="k">품목명</span><input type="text" id="editName1" /></div>
+                <div class="result-row">
+                  <span class="k">카테고리</span>
+                  <select id="editCat1">
+                    <option value="즉석식품">즉석식품</option>
+                    <option value="통조림">통조림</option>
+                    <option value="라면류">라면·면류</option>
+                    <option value="음료">생수·음료</option>
+                    <option value="생필품">생필품</option>
+                    <option value="세제·위생용품">세제·위생용품</option>
+                    <option value="기타">기타</option>
+                  </select>
+                </div>
+                <div class="result-row"><span class="k">상태</span><span class="state-pill" id="rState1">-</span></div>
+                <div class="result-actions">
+                  <button class="retake-btn" id="retakeBtn1">다시 촬영</button>
+                  <button class="form-submit" id="addToListBtn">목록에 추가</button>
+                </div>
+              </div>
+            </div>
+            <div class="cta-bar">
+              <button class="cta-btn" id="toStep2" disabled>매칭 확인하기</button>
+              <div class="cta-sub" id="ctaSub1">먼저 물품을 촬영해주세요</div>
+            </div>
+          </div>
+
+          <!-- SCREEN 2: 매칭 확인 -->
+          <div data-screen="2">
+            <div class="screen-body">
+              <div class="screen-head">
+                <h2>매칭 결과를 확인해주세요</h2>
+                <p>등록하신 물품을 포항시 푸드뱅크 필요 품목과 대조했어요.</p>
+              </div>
+              <div class="ai-working" id="aiWorking2">
+                <div class="spinner"></div>
+                <p>포항시 푸드뱅크 필요 품목과 대조하고 있어요...</p>
+              </div>
+              <div id="matchList"></div>
+              <p class="match-summary" id="matchSummary"></p>
+            </div>
+            <div class="cta-bar">
+              <button class="cta-btn" id="toStep3" disabled>수거 신청하기</button>
+            </div>
+          </div>
+
+          <!-- SCREEN 3: 수거 신청 -->
+          <div data-screen="3">
+            <div class="screen-body">
+              <div class="screen-head">
+                <h2>수거 신청</h2>
+                <p>주소와 원하는 시간대를 고르면 라이더가 직접 방문해 가져갑니다.</p>
+              </div>
+              <div class="addr-card">
+                <div class="addr-pin"><span></span></div>
+                <div class="addr-text">
+                  <div class="label">기본 배송지</div>
+                  <div class="line1">포항시 남구 대잠동 000-00</div>
+                  <div class="line2">한동대학교 근처 · 공동현관 비밀번호 있음</div>
+                </div>
+              </div>
+              <div class="section-label">수거 희망 시간대</div>
+              <div class="slot-grid" id="slotGrid">
+                <button class="slot-chip" data-slot="오늘 저녁"><div class="t1">오늘 저녁</div><div class="t2">18:00–21:00</div></button>
+                <button class="slot-chip" data-slot="내일 오후"><div class="t1">내일 오후</div><div class="t2">13:00–17:00</div></button>
+                <button class="slot-chip" disabled><div class="t1">내일 오전</div><div class="t2">마감</div></button>
+                <button class="slot-chip" data-slot="모레 오전"><div class="t1">모레 오전</div><div class="t2">09:00–12:00</div></button>
+              </div>
+              <div class="section-label">연락처</div>
+              <input type="tel" id="contactInput" placeholder="010-0000-0000" style="margin-bottom:14px;" />
+              <div class="section-label">요청사항 (선택)</div>
+              <textarea id="reqNote" placeholder="예: 문 앞에 놓아주세요, 벨은 누르지 말아주세요"></textarea>
+            </div>
+            <div class="cta-bar">
+              <button class="cta-btn" id="toStep4" disabled>수거 신청 완료하기</button>
+              <div class="cta-sub" id="ctaSub3">시간대와 연락처를 입력하면 신청할 수 있어요</div>
+            </div>
+          </div>
+
+          <!-- SCREEN 4: 실시간 진행 현황 -->
+          <div data-screen="4">
+            <div class="screen-body">
+              <div class="screen-head">
+                <h2>실시간 진행 현황</h2>
+                <p>신청번호 FB-20260813-142</p>
+              </div>
+              <div class="tracker" id="tracker"></div>
+              <div class="rider-card" id="riderCard"></div>
+              <button class="refresh-btn" id="advanceBtn">최신 상태로 새로고침</button>
+            </div>
+            <div class="cta-bar">
+              <button class="cta-btn" id="toStep5" disabled>전달 완료 확인하기</button>
+              <div class="cta-sub" id="ctaSub4">아직 전달이 완료되지 않았어요</div>
+            </div>
+          </div>
+
+          <!-- SCREEN 5: 완료 -->
+          <div data-screen="5">
+            <div class="screen-body">
+              <div class="impact-check"></div>
+              <div class="impact-title">기부가 무사히 전달됐어요</div>
+              <div class="impact-sub">등록해주신 물품이 포항시사회복지협의회를 거쳐<br/>지역 이웃에게 전달될 예정입니다.</div>
+
+              <div class="summary-card">
+                <div class="summary-row"><span class="k">기부 품목</span><span class="v" id="sumCount">-</span></div>
+                <div class="summary-row"><span class="k">매칭 성공</span><span class="v" id="sumMatched">-</span></div>
+                <div class="summary-row"><span class="k">수거 시간</span><span class="v" id="sumSlot">-</span></div>
+              </div>
+
+              <div class="impact-highlight">
+                <div class="big" id="mealsBig">0끼</div>
+                <div class="cap">이번 기부로 전달 가능한 식사량</div>
+              </div>
+
+              <div class="section-label">나의 누적 기부</div>
+              <div class="stat-grid">
+                <div class="stat-box"><div class="num" id="statCount">0회</div><div class="lbl">총 기부 횟수</div></div>
+                <div class="stat-box"><div class="num" id="statKg">0kg</div><div class="lbl">누적 전달량</div></div>
+              </div>
+
+              <button class="receipt-btn" id="receiptBtn">기부금 영수증 요청</button>
+              <p class="receipt-note" id="receiptNote">영수증 요청이 접수됐어요 · 이메일로 보내드릴게요</p>
+
+              <button class="again-btn" id="againBtn">다시 기부하기</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <div class="side-note">
+      <div class="note-card">
+        <div class="k">왜 이 화면인가</div>
+        <div class="v">품목을 직접 타이핑하는 것과 절차의 번거로움, 둘 다가 소량 기부의 진입장벽입니다. <b>사진 한 장 → AI 인식·매칭 → 방문 수거 → 실시간 추적</b>까지 하나로 이어 입력·확인 과정을 최소화합니다.</div>
+      </div>
+      <div class="note-card">
+        <div class="k">시도해보세요</div>
+        <div class="v">1번 화면에서 <b>촬영하기</b>를 여러 번 눌러 물품을 3개쯤 담아보고, 2번에서 매칭 결과를 확인한 뒤, 4번에서 <b>새로고침</b>으로 수거 단계가 바뀌는 걸 확인해보세요.</div>
+      </div>
+      <div class="note-card">
+        <div class="k">연계 기관</div>
+        <div class="v">경북광역푸드뱅크 · 포항시사회복지협의회 · 한동대학교와의 협력을 전제로 한 시나리오입니다.</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>푸드뱅크 런드리고 · 통합 데모 · 실제 서비스 데이터 아님</footer>
+</div>
+
+<script>
+  (function () {
+    var UNIT_WEIGHT = { "즉석식품": 0.3, "통조림": 0.3, "라면류": 0.12, "음료": 0.5, "생필품": 0.4, "세제·위생용품": 0.5, "기타": 0.3 };
+    var AI_SAMPLES = [
+      { name: "델몬트 통조림 복숭아", category: "통조림", state: "정상 · 유통기한 여유있음" },
+      { name: "농심 신라면 5개입", category: "라면류", state: "정상 · 유통기한 여유있음" },
+      { name: "즉석밥 3개", category: "즉석식품", state: "정상 · 유통기한 임박" },
+      { name: "삼다수 2L", category: "음료", state: "정상" },
+      { name: "다우니 섬유유연제", category: "세제·위생용품", state: "정상" }
+    ];
+
+    var state = {
+      items: [],
+      nextId: 1,
+      captureIndex: 0,
+      selectedSlot: null,
+      contact: "",
+      trackStage: 0,
+      historyCount: 3,
+      historyKg: 8.2
+    };
+
+    var TRACK_STAGES = [
+      { label: "접수 완료", time: "오늘 15:02", rider: null, eta: "라이더 배정을 기다리고 있어요" },
+      { label: "라이더 배정", time: "오늘 15:14", rider: "김수거 라이더님", eta: "오늘 19:40 도착 예정" },
+      { label: "수거 완료", time: "오늘 19:37", rider: "김수거 라이더님", eta: "포항 물류센터로 이동 중" },
+      { label: "푸드뱅크 전달", time: "오늘 20:55", rider: null, eta: "경북광역푸드뱅크 인수 완료" }
+    ];
+
+    function fmtKg(n) { return (Math.round(n * 10) / 10).toFixed(1) + "kg"; }
+    function totalWeight() { return state.items.reduce(function (sum, it) { return sum + it.weightKg; }, 0); }
+
+    // ---- Screen switching ----
+    function goto(step) {
+      document.querySelectorAll("[data-screen]").forEach(function (el) { el.classList.remove("active", "fade-in"); });
+      document.querySelector('[data-screen="' + step + '"]').classList.add("active", "fade-in");
+      document.querySelectorAll(".step-pill").forEach(function (p, i) { p.classList.toggle("active", i === step - 1); });
+      if (step === 5) fillCompletion();
+    }
+    document.querySelectorAll(".step-pill").forEach(function (pill) {
+      pill.addEventListener("click", function () { goto(Number(pill.dataset.goto)); });
+    });
+
+    // ---- Screen 1: capture + item list ----
+    function renderItems() {
+      var list = document.getElementById("itemList");
+      list.innerHTML = "";
+      state.items.forEach(function (it, idx) {
+        var card = document.createElement("div");
+        card.className = "item-card";
+        card.innerHTML =
+          '<div class="cat-badge' + (idx % 2 === 1 ? " acc" : "") + '">' + it.category.slice(0, 2) + '</div>' +
+          '<div class="item-info">' +
+            '<p class="name">' + it.name + '</p>' +
+            '<p class="meta">' + it.category + ' · ' + it.stateText + ' · ' + fmtKg(it.weightKg) + '</p>' +
+          '</div>' +
+          '<button class="item-remove" aria-label="삭제" data-idx="' + idx + '">×</button>';
+        list.appendChild(card);
+      });
+      list.querySelectorAll(".item-remove").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.items.splice(Number(btn.dataset.idx), 1);
+          renderItems();
+          updateCta1();
+        });
+      });
+    }
+
+    function updateCta1() {
+      var n = state.items.length;
+      document.getElementById("toStep2").disabled = n === 0;
+      document.getElementById("ctaSub1").textContent = n === 0
+        ? "먼저 물품을 촬영해주세요"
+        : n + "개 항목 · 총 " + fmtKg(totalWeight());
+    }
+
+    function resetCapture() {
+      document.getElementById("resultCard1").classList.remove("show");
+      document.getElementById("captureBox").style.display = "flex";
+      document.getElementById("aiWorking1").classList.remove("show");
+      updateCta1();
+    }
+
+    document.getElementById("takePhotoBtn").addEventListener("click", function () {
+      document.getElementById("captureBox").style.display = "none";
+      document.getElementById("aiWorking1").classList.add("show");
+      document.getElementById("ctaSub1").textContent = "품목을 인식하는 중이에요...";
+      setTimeout(function () {
+        var sample = AI_SAMPLES[state.captureIndex % AI_SAMPLES.length];
+        state.captureIndex++;
+        document.getElementById("aiWorking1").classList.remove("show");
+        document.getElementById("editName1").value = sample.name;
+        document.getElementById("editCat1").value = sample.category;
+        document.getElementById("rState1").textContent = sample.state;
+        document.getElementById("resultCard1").classList.add("show");
+        document.getElementById("ctaSub1").textContent = "인식 결과를 확인하고 목록에 추가하세요";
+      }, 1000);
+    });
+    document.getElementById("retakeBtn1").addEventListener("click", resetCapture);
+    document.getElementById("addToListBtn").addEventListener("click", function () {
+      var name = document.getElementById("editName1").value.trim() || "이름 없는 물품";
+      var cat = document.getElementById("editCat1").value;
+      var stateText = document.getElementById("rState1").textContent;
+      state.items.push({
+        id: state.nextId++, name: name, category: cat, stateText: stateText,
+        weightKg: UNIT_WEIGHT[cat] || 0.3, matched: null
+      });
+      renderItems();
+      resetCapture();
+    });
+    document.getElementById("toStep2").addEventListener("click", function () {
+      goto(2);
+      runMatchAll();
+    });
+
+    // ---- Screen 2: matching ----
+    function runMatchAll() {
+      var listEl = document.getElementById("matchList");
+      listEl.innerHTML = "";
+      document.getElementById("matchSummary").textContent = "";
+      document.getElementById("aiWorking2").classList.add("show");
+      document.getElementById("toStep3").disabled = true;
+      setTimeout(function () {
+        document.getElementById("aiWorking2").classList.remove("show");
+        var okCount = 0;
+        state.items.forEach(function (it) {
+          it.matched = it.category !== "세제·위생용품";
+          if (it.matched) okCount++;
+          var row = document.createElement("div");
+          row.className = "match-badge " + (it.matched ? "ok" : "no");
+          row.innerHTML =
+            '<div class="match-icon">' + (it.matched ? "✓" : "!") + '</div>' +
+            '<div class="match-text">' +
+              '<p class="t1">' + it.name + '</p>' +
+              '<p class="t2">' + (it.matched ? "포항시사회복지협의회에서 지금 필요로 해요" : "지금 필요 목록엔 없어요 — 그래도 등록할 수 있어요") + '</p>' +
+            '</div>';
+          listEl.appendChild(row);
+        });
+        document.getElementById("matchSummary").textContent = state.items.length + "개 중 " + okCount + "개 매칭됐어요";
+        document.getElementById("toStep3").disabled = false;
+      }, 900);
+    }
+    document.getElementById("toStep3").addEventListener("click", function () { goto(3); });
+
+    // ---- Screen 3: slot + contact ----
+    function checkStep3Ready() {
+      var ready = !!state.selectedSlot && state.contact.length >= 9;
+      document.getElementById("toStep4").disabled = !ready;
+      document.getElementById("ctaSub3").textContent = ready
+        ? state.selectedSlot + " 수거로 신청할게요"
+        : "시간대와 연락처를 입력하면 신청할 수 있어요";
+    }
+    document.querySelectorAll(".slot-chip[data-slot]").forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        document.querySelectorAll(".slot-chip").forEach(function (c) { c.classList.remove("selected"); });
+        chip.classList.add("selected");
+        state.selectedSlot = chip.dataset.slot;
+        checkStep3Ready();
+      });
+    });
+    document.getElementById("contactInput").addEventListener("input", function (e) {
+      state.contact = e.target.value.trim();
+      checkStep3Ready();
+    });
+    document.getElementById("toStep4").addEventListener("click", function () {
+      state.trackStage = 0;
+      renderTracker();
+      goto(4);
+    });
+
+    // ---- Screen 4: tracker ----
+    function renderTracker() {
+      var el = document.getElementById("tracker");
+      el.innerHTML = "";
+      TRACK_STAGES.forEach(function (stage, i) {
+        var done = i < state.trackStage;
+        var current = i === state.trackStage;
+        var row = document.createElement("div");
+        row.className = "track-row" + (i > state.trackStage ? " faded" : "");
+        row.innerHTML =
+          '<div class="track-marker">' +
+            '<div class="track-dot' + (done ? " done" : "") + (current ? " current" : "") + '">' +
+              (current ? '<div class="pulse"></div>' : '') +
+            '</div>' +
+            (i < TRACK_STAGES.length - 1 ? '<div class="track-line' + (done ? " done" : "") + '"></div>' : '') +
+          '</div>' +
+          '<div class="track-info">' +
+            '<p class="t1">' + stage.label + '</p>' +
+            '<p class="t2">' + (done || current ? stage.time : "예정") + '</p>' +
+          '</div>';
+        el.appendChild(row);
+      });
+      var cur = TRACK_STAGES[state.trackStage];
+      var riderCard = document.getElementById("riderCard");
+      riderCard.style.display = "flex";
+      if (cur.rider) {
+        riderCard.innerHTML =
+          '<div class="rider-avatar">' + cur.rider.slice(0, 1) + '</div>' +
+          '<div class="rider-text"><p class="t1">' + cur.rider + '</p><p class="t2">' + cur.eta + '</p></div>';
+      } else {
+        riderCard.innerHTML =
+          '<div class="rider-avatar" style="background:var(--ink-faint)">·</div>' +
+          '<div class="rider-text"><p class="t1">' + cur.label + '</p><p class="t2">' + cur.eta + '</p></div>';
+      }
+      var done4 = state.trackStage >= TRACK_STAGES.length - 1;
+      document.getElementById("toStep5").disabled = !done4;
+      document.getElementById("ctaSub4").textContent = done4 ? "전달까지 모두 완료됐어요" : "아직 전달이 완료되지 않았어요";
+      document.getElementById("advanceBtn").textContent = done4 ? "완료됨" : "최신 상태로 새로고침";
+      document.getElementById("advanceBtn").disabled = done4;
+    }
+    document.getElementById("advanceBtn").addEventListener("click", function () {
+      if (state.trackStage < TRACK_STAGES.length - 1) {
+        this.disabled = true;
+        this.textContent = "확인 중...";
+        var self = this;
+        setTimeout(function () {
+          state.trackStage += 1;
+          renderTracker();
+        }, 550);
+      }
+    });
+    document.getElementById("toStep5").addEventListener("click", function () { goto(5); });
+
+    // ---- Screen 5: completion ----
+    function fillCompletion() {
+      var okCount = state.items.filter(function (it) { return it.matched; }).length;
+      var kg = totalWeight();
+      var meals = Math.max(1, Math.round(kg / 0.6));
+      document.getElementById("sumCount").textContent = state.items.length + "개";
+      document.getElementById("sumMatched").textContent = okCount + "개";
+      document.getElementById("sumSlot").textContent = state.selectedSlot || "-";
+      document.getElementById("mealsBig").textContent = "약 " + meals + "끼";
+      document.getElementById("statCount").textContent = (state.historyCount + 1) + "회";
+      document.getElementById("statKg").textContent = fmtKg(state.historyKg + kg);
+      document.getElementById("receiptBtn").disabled = false;
+      document.getElementById("receiptBtn").textContent = "기부금 영수증 요청";
+      document.getElementById("receiptNote").classList.remove("show");
+    }
+    document.getElementById("receiptBtn").addEventListener("click", function () {
+      this.disabled = true;
+      this.textContent = "요청 완료";
+      document.getElementById("receiptNote").classList.add("show");
+    });
+    document.getElementById("againBtn").addEventListener("click", function () {
+      state.historyCount += 1;
+      state.historyKg += totalWeight();
+      state.items = [];
+      state.selectedSlot = null;
+      state.contact = "";
+      state.trackStage = 0;
+      renderItems();
+      resetCapture();
+      document.querySelectorAll(".slot-chip").forEach(function (c) { c.classList.remove("selected"); });
+      document.getElementById("contactInput").value = "";
+      document.getElementById("reqNote").value = "";
+      document.getElementById("toStep4").disabled = true;
+      document.getElementById("ctaSub3").textContent = "시간대와 연락처를 입력하면 신청할 수 있어요";
+      goto(1);
+    });
+
+    // init
+    renderItems();
+    updateCta1();
+    renderTracker();
+    goto(1);
+  })();
+</script>
